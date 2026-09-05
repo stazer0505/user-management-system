@@ -1,0 +1,1 @@
+export default function PrimaryButton({className='',disabled,children,type='submit',...props}){return <button {...props} type={type} disabled={disabled} className={`hud-button-primary disabled:cursor-not-allowed disabled:opacity-40 ${className}`}>{children}</button>}

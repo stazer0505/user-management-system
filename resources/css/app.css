@@ -1,0 +1,894 @@
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap');
+
+:root { color-scheme: dark; font-family:'Orbitron',ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; }
+html,body { margin:0; min-width:320px; background:#02050a; }
+button,a,input,select { -webkit-tap-highlight-color:transparent; }
+.hud-panel{background:linear-gradient(135deg,rgba(8,20,31,.92),rgba(2,8,14,.9));border:1px solid rgba(34,211,238,.18);box-shadow:inset 0 1px 0 rgba(148,230,255,.04),0 18px 50px rgba(0,0,0,.25);backdrop-filter:blur(16px)}
+.hud-kicker{color:rgba(103,232,249,.7);font-size:9px;font-weight:900;letter-spacing:.22em;text-transform:uppercase}
+.hud-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;border:1px solid rgba(34,211,238,.08);border-radius:.9rem;background:rgba(2,8,14,.55);padding:.85rem 1rem;transition:180ms ease}.hud-row:hover{border-color:rgba(34,211,238,.28);background:rgba(34,211,238,.05);transform:translateY(-1px)}
+.hud-badge{border:1px solid rgba(34,211,238,.25);border-radius:999px;padding:.25rem .55rem;color:#67e8f9;background:rgba(34,211,238,.06);font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.hud-button-primary,.hud-button-secondary{display:inline-flex;align-items:center;justify-content:center;border-radius:.8rem;padding:.7rem 1rem;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;transition:180ms ease}.hud-button-primary{border:1px solid rgba(103,232,249,.6);color:#001018!important;background:#67e8f9!important;box-shadow:0 0 24px rgba(34,211,238,.18)}.hud-button-primary:hover{transform:translateY(-2px);box-shadow:0 0 30px rgba(34,211,238,.35)}.hud-button-secondary{border:1px solid rgba(34,211,238,.25);color:#a5f3fc!important;background:rgba(2,8,14,.65)!important}.hud-button-secondary:hover{border-color:rgba(103,232,249,.55);background:rgba(34,211,238,.08)!important}
+.hud-scanlines{background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,rgba(103,232,249,.035) 4px,transparent 5px)}
+input,select,textarea{background-color:rgba(2,8,14,.9)!important;border-color:rgba(34,211,238,.18)!important;color:#e2faff!important}input::placeholder{color:#526675!important}input:focus,select:focus,textarea:focus{border-color:rgba(103,232,249,.65)!important;box-shadow:0 0 0 3px rgba(34,211,238,.08),0 0 18px rgba(34,211,238,.08)!important;outline:none!important}select option{background:#02080e;color:#e2faff}
+.driver-popover.stark-driver-popover{width:min(360px,calc(100vw - 32px));border:1px solid rgba(103,232,249,.45)!important;border-radius:18px!important;background:rgba(2,8,14,.97)!important;color:#dffaff!important;box-shadow:0 0 0 1px rgba(34,211,238,.08),0 0 40px rgba(34,211,238,.18)!important;backdrop-filter:blur(18px)}
+.stark-driver-popover .driver-popover-title{color:#67e8f9!important;font-size:13px!important;font-weight:900!important;letter-spacing:.08em!important;text-transform:uppercase}.stark-driver-popover .driver-popover-description{color:#94a3b8!important;font-size:12px!important;line-height:1.7!important}.stark-driver-popover .driver-popover-progress-text{color:#527180!important;font-size:10px!important}.stark-driver-popover .driver-popover-footer button{border:1px solid rgba(34,211,238,.25)!important;border-radius:8px!important;background:rgba(34,211,238,.06)!important;color:#67e8f9!important;font-size:10px!important;font-weight:900!important}.stark-driver-popover .driver-popover-footer button:hover{background:#67e8f9!important;color:#001018!important;box-shadow:0 0 18px rgba(34,211,238,.35)!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+/* =========================================================
+   JARVIS GEOMETRIC / CIRCUIT BACKGROUND
+   ========================================================= */
+
+.jarvis-background {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+    background: #02080c;
+}
+
+.jarvis-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.jarvis-vignette {
+    position: absolute;
+    inset: 0;
+
+    background:
+        radial-gradient(
+            circle at center,
+            transparent 20%,
+            rgba(0, 8, 12, 0.25) 55%,
+            rgba(0, 3, 6, 0.85) 100%
+        );
+
+    pointer-events: none;
+}
+
+.jarvis-scanlines {
+    position: absolute;
+    inset: 0;
+
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            rgba(0, 220, 255, 0.018) 0px,
+            rgba(0, 220, 255, 0.018) 1px,
+            transparent 1px,
+            transparent 5px
+        );
+
+    opacity: 0.35;
+    pointer-events: none;
+}
+
+/* =========================================================
+   MAKE THE APPLICATION CONTENT STAY ABOVE BACKGROUND
+   ========================================================= */
+
+#app {
+    position: relative;
+    z-index: 1;
+}
+
+/* =========================================================
+   FUTURISTIC GLASS EFFECT
+   ========================================================= */
+
+.jarvis-panel {
+    position: relative;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(4, 22, 28, 0.78),
+            rgba(2, 10, 14, 0.68)
+        );
+
+    border: 1px solid rgba(0, 220, 255, 0.25);
+
+    box-shadow:
+        0 0 25px rgba(0, 210, 255, 0.06),
+        inset 0 0 25px rgba(0, 200, 255, 0.025);
+
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+/* =========================================================
+   CYAN HUD CORNER EFFECT
+   ========================================================= */
+
+.jarvis-panel::before {
+    content: "";
+
+    position: absolute;
+
+    top: -1px;
+    left: 18px;
+
+    width: 65px;
+    height: 2px;
+
+    background: #00eaff;
+
+    box-shadow:
+        0 0 8px rgba(0, 234, 255, 0.8),
+        0 0 18px rgba(0, 234, 255, 0.45);
+}
+
+.jarvis-panel::after {
+    content: "";
+
+    position: absolute;
+
+    bottom: -1px;
+    right: 18px;
+
+    width: 45px;
+    height: 2px;
+
+    background: #00eaff;
+
+    box-shadow:
+        0 0 8px rgba(0, 234, 255, 0.8),
+        0 0 18px rgba(0, 234, 255, 0.45);
+}
+
+/* =========================================================
+   GLOWING TEXT
+   ========================================================= */
+
+.jarvis-title {
+    color: #00eaff;
+
+    text-shadow:
+        0 0 5px rgba(0, 234, 255, 0.7),
+        0 0 15px rgba(0, 200, 255, 0.35);
+}
+
+/* =========================================================
+   FUTURISTIC BUTTON
+   ========================================================= */
+
+.jarvis-button {
+    position: relative;
+
+    border: 1px solid rgba(0, 220, 255, 0.35);
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(0, 180, 220, 0.12),
+            rgba(0, 40, 55, 0.25)
+        );
+
+    color: #bdf8ff;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.jarvis-button:hover {
+    transform: translateY(-2px);
+
+    border-color: rgba(0, 240, 255, 0.8);
+
+    box-shadow:
+        0 0 10px rgba(0, 220, 255, 0.3),
+        0 0 25px rgba(0, 180, 255, 0.12);
+}
+
+/* =========================================================
+   REDUCED MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .jarvis-background * {
+        animation: none !important;
+        transition: none !important;
+    }
+}/* =========================================================
+   JARVIS PROFILE PAGE
+   ========================================================= */
+
+.jarvis-header-icon {
+    display: flex;
+    width: 38px;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    background: rgba(8, 47, 73, 0.35);
+    color: #67e8f9;
+    font-size: 20px;
+    box-shadow:
+        0 0 15px rgba(34, 211, 238, 0.12),
+        inset 0 0 15px rgba(34, 211, 238, 0.05);
+}
+
+.jarvis-section-label {
+    margin-bottom: 2px;
+    color: rgba(34, 211, 238, 0.55);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+}
+
+.jarvis-profile-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(34, 211, 238, 0.2);
+    background:
+        linear-gradient(
+            135deg,
+            rgba(8, 47, 73, 0.55),
+            rgba(2, 6, 23, 0.85)
+        );
+    padding: 28px;
+    box-shadow:
+        0 0 30px rgba(34, 211, 238, 0.05),
+        inset 0 0 30px rgba(34, 211, 238, 0.02);
+}
+
+.jarvis-profile-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 90px;
+    height: 2px;
+    background: #22d3ee;
+    box-shadow: 0 0 15px #22d3ee;
+}
+
+.jarvis-profile-card::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 90px;
+    height: 2px;
+    background: #22d3ee;
+    box-shadow: 0 0 15px #22d3ee;
+}
+
+.jarvis-profile-glow {
+    position: absolute;
+    top: -100px;
+    right: -100px;
+    width: 250px;
+    height: 250px;
+    border-radius: 50%;
+    background: rgba(34, 211, 238, 0.08);
+    filter: blur(50px);
+}
+
+.jarvis-avatar-large {
+    position: relative;
+    display: flex;
+    width: 78px;
+    height: 78px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(34, 211, 238, 0.5);
+    background:
+        linear-gradient(
+            135deg,
+            rgba(8, 47, 73, 0.9),
+            rgba(2, 6, 23, 0.95)
+        );
+    color: #67e8f9;
+    font-size: 30px;
+    font-weight: 700;
+    box-shadow:
+        0 0 20px rgba(34, 211, 238, 0.15),
+        inset 0 0 20px rgba(34, 211, 238, 0.05);
+}
+
+.jarvis-avatar-large::before {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border: 1px solid rgba(34, 211, 238, 0.15);
+    transform: rotate(45deg);
+}
+
+.jarvis-online-dot {
+    position: absolute;
+    right: -2px;
+    bottom: 3px;
+    width: 13px;
+    height: 13px;
+    border: 2px solid #020617;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
+}
+
+.jarvis-role-badge {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    background: rgba(34, 211, 238, 0.08);
+    padding: 4px 9px;
+    color: #67e8f9;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+}
+
+.jarvis-status-badge {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid rgba(52, 211, 153, 0.25);
+    background: rgba(52, 211, 153, 0.06);
+    padding: 4px 9px;
+    color: #6ee7b7;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.jarvis-system-info {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(100px, 1fr));
+    gap: 20px;
+    border-left: 1px solid rgba(34, 211, 238, 0.12);
+    padding-left: 25px;
+}
+
+.jarvis-system-info div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.jarvis-system-info span {
+    color: rgba(148, 163, 184, 0.55);
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+}
+
+.jarvis-system-info strong {
+    color: #cbd5e1;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+}
+
+/* SETTINGS CARDS */
+
+.jarvis-settings-card,
+.jarvis-danger-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(34, 211, 238, 0.14);
+    background: rgba(2, 6, 23, 0.75);
+    box-shadow:
+        0 10px 40px rgba(0, 0, 0, 0.15),
+        inset 0 0 30px rgba(34, 211, 238, 0.015);
+}
+
+.jarvis-settings-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 55px;
+    height: 2px;
+    background: #22d3ee;
+    box-shadow: 0 0 10px rgba(34, 211, 238, 0.7);
+}
+
+.jarvis-settings-card::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 55px;
+    height: 2px;
+    background: rgba(34, 211, 238, 0.4);
+}
+
+/* CARD HEADER */
+
+.jarvis-card-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    border-bottom: 1px solid rgba(34, 211, 238, 0.08);
+    background: rgba(8, 47, 73, 0.15);
+    padding: 20px 24px;
+}
+
+.jarvis-card-header.danger {
+    border-bottom-color: rgba(248, 113, 113, 0.1);
+}
+
+.jarvis-card-icon {
+    display: flex;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    background: rgba(34, 211, 238, 0.06);
+    color: #67e8f9;
+    font-size: 16px;
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.08);
+}
+
+.jarvis-card-icon.danger {
+    border-color: rgba(248, 113, 113, 0.3);
+    background: rgba(248, 113, 113, 0.06);
+    color: #f87171;
+    box-shadow: 0 0 12px rgba(248, 113, 113, 0.08);
+}
+
+.jarvis-card-title {
+    color: #dbeafe;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+}
+
+.jarvis-card-title.danger {
+    color: #fca5a5;
+}
+
+.jarvis-card-subtitle {
+    margin-top: 3px;
+    color: rgba(148, 163, 184, 0.55);
+    font-size: 11px;
+}
+
+.jarvis-form-area {
+    padding: 25px;
+}
+
+/* DANGER CARD */
+
+.jarvis-danger-card {
+    border-color: rgba(248, 113, 113, 0.18);
+}
+
+.jarvis-danger-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 55px;
+    height: 2px;
+    background: #f87171;
+    box-shadow: 0 0 10px rgba(248, 113, 113, 0.5);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 640px) {
+    .jarvis-profile-card {
+        padding: 20px;
+    }
+
+    .jarvis-system-info {
+        border-top: 1px solid rgba(34, 211, 238, 0.12);
+        border-left: none;
+        padding-top: 18px;
+        padding-left: 0;
+    }
+
+    .jarvis-card-header {
+        padding: 16px;
+    }
+
+    .jarvis-form-area {
+        padding: 18px;
+    }
+}/* =========================================================
+   JAVAI HUD CURSOR
+   ========================================================= */
+
+.javai-cursor {
+    position: fixed;
+    z-index: 99999;
+    width: 46px;
+    height: 46px;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition:
+        width 0.2s ease,
+        height 0.2s ease,
+        opacity 0.2s ease;
+}
+
+.javai-cursor.visible {
+    opacity: 1;
+}
+
+.javai-cursor-ring {
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(34, 211, 238, 0.65);
+    border-radius: 50%;
+    box-shadow:
+        0 0 10px rgba(34, 211, 238, 0.35),
+        inset 0 0 10px rgba(34, 211, 238, 0.08);
+    animation: jvaiCursorRotate 4s linear infinite;
+}
+
+.javai-cursor-ring::before,
+.javai-cursor-ring::after {
+    content: "";
+    position: absolute;
+    background: #22d3ee;
+    box-shadow: 0 0 8px #22d3ee;
+}
+
+.javai-cursor-ring::before {
+    width: 7px;
+    height: 1px;
+    top: 50%;
+    left: -4px;
+}
+
+.javai-cursor-ring::after {
+    width: 7px;
+    height: 1px;
+    top: 50%;
+    right: -4px;
+}
+
+.javai-cursor-dot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #67e8f9;
+    transform: translate(-50%, -50%);
+    box-shadow:
+        0 0 5px #22d3ee,
+        0 0 15px rgba(34, 211, 238, 0.9);
+}
+
+.javai-cursor-label {
+    position: absolute;
+    top: 53px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(103, 232, 249, 0.6);
+    font-size: 7px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    white-space: nowrap;
+}
+
+/* HOVER STATE */
+
+.javai-cursor-hover {
+    width: 60px;
+    height: 60px;
+}
+
+.javai-cursor-hover .javai-cursor-ring {
+    border-color: rgba(34, 211, 238, 0.95);
+    box-shadow:
+        0 0 18px rgba(34, 211, 238, 0.45),
+        inset 0 0 15px rgba(34, 211, 238, 0.12);
+}
+
+.javai-cursor-hover .javai-cursor-dot {
+    width: 7px;
+    height: 7px;
+    background: white;
+}
+
+/* ROTATING HUD */
+
+@keyframes jvaiCursorRotate {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* NORMAL CURSOR HIDDEN ONLY ON DESKTOP */
+
+@media (min-width: 768px) {
+    body.javai-cursor-active,
+    body.javai-cursor-active * {
+        cursor: none !important;
+    }
+}
+
+/* DISABLE ON TOUCH DEVICES */
+
+@media (max-width: 767px) {
+    .javai-cursor {
+        display: none;
+    }
+}/* =========================================================
+   JAVAI BUTTON HUD EFFECTS
+   ========================================================= */
+
+button,
+a[role="button"],
+input[type="submit"] {
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.25s ease,
+        border-color 0.25s ease,
+        background 0.25s ease;
+}
+
+/* CYAN / PRIMARY BUTTONS */
+
+button:hover,
+input[type="submit"]:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 0 10px rgba(34, 211, 238, 0.25),
+        0 0 25px rgba(34, 211, 238, 0.12);
+}
+
+/* CLICK EFFECT */
+
+button:active,
+input[type="submit"]:active {
+    transform: translateY(0) scale(0.97);
+}
+
+/* LINKS */
+
+a:hover {
+    transition:
+        color 0.2s ease,
+        text-shadow 0.2s ease;
+
+    text-shadow:
+        0 0 8px rgba(34, 211, 238, 0.5);
+}
+
+/* JARVIS / JAVAI BUTTON SCAN */
+
+button,
+input[type="submit"] {
+    position: relative;
+    overflow: hidden;
+}
+
+button::after,
+input[type="submit"]::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 45%;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.18),
+        transparent
+    );
+
+    transform: skewX(-20deg);
+    transition: left 0.6s ease;
+    pointer-events: none;
+}
+
+button:hover::after,
+input[type="submit"]:hover::after {
+    left: 140%;
+}
+
+/* FUTURISTIC CORNER GLOW */
+
+button:hover {
+    border-color: rgba(34, 211, 238, 0.65);
+}
+
+/* DISABLE EFFECTS FOR REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+    button,
+    input[type="submit"],
+    a {
+        transition: none;
+    }
+
+    button:hover,
+    input[type="submit"]:hover {
+        transform: none;
+    }
+}/* =========================================================
+   JAVAI DASHBOARD STAT CARDS
+   ========================================================= */
+
+.dashboard-stat-card {
+    position: relative;
+    min-height: 150px;
+    border: 1px solid rgba(34, 211, 238, 0.14);
+    background:
+        linear-gradient(
+            135deg,
+            rgba(8, 47, 73, 0.38),
+            rgba(2, 6, 23, 0.82)
+        );
+
+    transition:
+        border-color 0.3s ease,
+        box-shadow 0.3s ease,
+        background 0.3s ease;
+}
+
+/* TOP ENERGY LINE */
+
+.dashboard-stat-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 70%;
+    height: 2px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #22d3ee,
+        transparent
+    );
+
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.8);
+
+    transition: left 0.7s ease;
+}
+
+.dashboard-stat-card:hover::before {
+    left: 130%;
+}
+
+/* CORNER ACCENT */
+
+.dashboard-stat-card::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 45px;
+    height: 2px;
+    background: rgba(34, 211, 238, 0.5);
+
+    box-shadow:
+        0 0 10px rgba(34, 211, 238, 0.4);
+}
+
+/* HOVER */
+
+.dashboard-stat-card:hover {
+    border-color: rgba(34, 211, 238, 0.5);
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(8, 47, 73, 0.55),
+            rgba(2, 6, 23, 0.9)
+        );
+
+    box-shadow:
+        0 0 20px rgba(34, 211, 238, 0.1),
+        0 0 45px rgba(34, 211, 238, 0.05),
+        inset 0 0 25px rgba(34, 211, 238, 0.03);
+}
+
+/* ICON */
+
+.dashboard-stat-card .text-xl {
+    transition:
+        transform 0.3s ease,
+        text-shadow 0.3s ease;
+}
+
+.dashboard-stat-card:hover .text-xl {
+    transform: scale(1.25) rotate(8deg);
+
+    text-shadow:
+        0 0 8px rgba(34, 211, 238, 0.8),
+        0 0 18px rgba(34, 211, 238, 0.5);
+}
+
+/* NUMBER */
+
+.dashboard-stat-card .text-3xl {
+    transition:
+        color 0.3s ease,
+        text-shadow 0.3s ease;
+}
+
+.dashboard-stat-card:hover .text-3xl {
+    color: #67e8f9;
+
+    text-shadow:
+        0 0 8px rgba(34, 211, 238, 0.6),
+        0 0 20px rgba(34, 211, 238, 0.25);
+}
+
+/* PROGRESS BAR */
+
+.dashboard-stat-card .rounded-full {
+    position: relative;
+    overflow: hidden;
+}
+
+.dashboard-stat-card .rounded-full::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 45%;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.45),
+        transparent
+    );
+
+    animation: statScanner 2.8s linear infinite;
+}
+
+@keyframes statScanner {
+    0% {
+        left: -100%;
+    }
+
+    100% {
+        left: 200%;
+    }
+}
+
+/* INDIVIDUAL MODULE ACCENTS */
+
+.stat-total:hover {
+    box-shadow:
+        0 0 25px rgba(34, 211, 238, 0.12),
+        inset 0 0 25px rgba(34, 211, 238, 0.04);
+}
+
+.stat-students:hover {
+    box-shadow:
+        0 0 25px rgba(34, 211, 238, 0.12),
+        inset 0 0 25px rgba(34, 211, 238, 0.04);
+}
+
+.stat-faculty:hover {
+    box-shadow:
+        0 0 25px rgba(34, 211, 238, 0.12),
+        inset 0 0 25px rgba(34, 211, 238, 0.04);
+}
+
+.stat-admins:hover {
+    box-shadow:
+        0 0 25px rgba(34, 211, 238, 0.12),
+        inset 0 0 25px rgba(34, 211, 238, 0.04);
+}

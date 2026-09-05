@@ -1,0 +1,1 @@
+export default function SecondaryButton({className='',disabled,children,type='button',...props}){return <button {...props} type={type} disabled={disabled} className={`hud-button-secondary disabled:cursor-not-allowed disabled:opacity-40 ${className}`}>{children}</button>}
